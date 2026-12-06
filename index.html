@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>결혼 준비 체크리스트 (실시간 동기화)</title>
+  <title>결혼 준비 체크리스트 (2폰 공유)</title>
   <style>
     :root {
       --bg: #faf7f4;
@@ -699,7 +699,7 @@
         <div class="title-group">
           <h1>💍 결혼 준비 체크리스트</h1>
           <div class="sub">
-            <span>천안 · 홍스웨딩 · 더포레/비렌티</span>
+            <span>천안 · 홍스웨딩 · 더포레/비렌티 · 2폰 공유</span>
             <span class="sync-badge local-only" id="syncBadge">● 로컬 저장 (동기화 설정 전)</span>
           </div>
         </div>
@@ -745,17 +745,17 @@
   <!-- 실시간 동기화 설정 모달 -->
   <div class="modal-backdrop" id="syncModal">
     <div class="modal">
-      <h3>PC ↔ 폰 실시간 동기화 설정</h3>
-      <p>Firebase Realtime Database URL을 연결하면 PC와 스마트폰에서 입력한 내용이 실시간으로 함께 보입니다.</p>
+      <h3>두 대의 폰 실시간 동기화 설정</h3>
+      <p>Firebase Realtime Database URL을 연결하면 두 대의 폰에서 입력한 내용이 실시간으로 함께 보입니다.</p>
       <div class="help-box">
         1. Firebase 콘솔에서 새 프로젝트 생성 → <strong>Realtime Database</strong> 만들기(테스트 모드 또는 규칙 설정)<br/>
         2. 데이터베이스 주소(예: <code>https://내프로젝트-default-rtdb.firebaseio.com</code>)를 아래에 입력<br/>
-        3. 같은 공유 방 이름(예: <code>cheonan-wedding-0925</code>)을 PC와 폰 양쪽에 동일하게 두면 실시간 동기화됩니다.
+        3. 같은 공유 방 이름(예: <code>cheonan-wedding-0925</code>)을 두 대의 폰에 동일하게 두면 실시간 동기화됩니다.
       </div>
       <label for="fbUrlInput">Firebase Realtime Database URL</label>
       <input type="text" id="fbUrlInput" placeholder="https://xxxx-default-rtdb.firebaseio.com" />
 
-      <label for="fbRoomInput">공유 방 코드 (PC와 폰 동일하게 유지)</label>
+      <label for="fbRoomInput">공유 방 코드 (두 대의 폰 동일하게 유지)</label>
       <input type="text" id="fbRoomInput" placeholder="wedding-0925" />
 
       <div class="modal-footer">
@@ -794,7 +794,7 @@
 
     // 필요 시 아래 기본값에 Firebase DB URL을 직접 적어두면 별도 입력 없이 바로 동기화됩니다.
     const DEFAULT_SYNC_CONFIG = {
-      dbUrl: "",
+      dbUrl: "https://hshb-1b748-default-rtdb.asia-southeast1.firebasedatabase.app",
       room: "wedding-0925"
     };
 
