@@ -3,766 +3,1261 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>우리의 결혼 준비 타임라인 & 체크리스트</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['"Noto Sans KR"', 'sans-serif'],
-          },
-          colors: {
-            cream: {
-              50: '#FDFBF7',
-              100: '#F8F3EA',
-              200: '#EFE5D5',
-              300: '#DFCDAE',
-              400: '#C5AA82',
-              500: '#A6885E',
-              600: '#856944',
-              700: '#654E31',
-              800: '#473621',
-              900: '#2E2214',
-            }
-          }
-        }
-      }
-    }
-  </script>
+  <title>결혼 준비 체크리스트</title>
   <style>
-    /* 인스타그램 카드 감성의 은은한 모눈종이 배경 */
+    :root {
+      --bg: #faf7f4;
+      --card: #ffffff;
+      --ink: #2c2623;
+      --muted: #7a7069;
+      --line: #ebe4dd;
+      --accent: #c98a76;
+      --accent-soft: #f7ece8;
+      --accent-dark: #a66956;
+      --ok: #3b7a57;
+      --ok-soft: #e8f3ec;
+      --danger: #b84a39;
+      --danger-soft: #fdeceb;
+      --shadow: 0 8px 24px rgba(44, 38, 35, 0.06);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; }
+
     body {
-      background-color: #FAF6F0;
-      background-image:
-        linear-gradient(to right, rgba(197, 170, 130, 0.13) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(197, 170, 130, 0.13) 1px, transparent 1px);
-      background-size: 26px 26px;
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
       -webkit-tap-highlight-color: transparent;
     }
 
-    /* 가로 스크롤바 숨김 (단계 이동 탭용) */
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
+    /* 비밀번호 잠금 오버레이 */
+    #lockScreen {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(160deg, #faf7f4 0%, #f2e6e0 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 9999;
     }
 
-    /* 커스텀 체크박스 애니메이션 */
-    .check-pop {
-      transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+    .lock-card {
+      width: 100%;
+      max-width: 360px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 28px 24px;
+      box-shadow: 0 18px 40px rgba(44, 38, 35, 0.1);
+      text-align: center;
     }
-    .check-pop:active {
-      transform: scale(0.88);
+
+    .lock-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+      font-size: 22px;
+      margin-bottom: 12px;
+    }
+
+    .lock-card h2 {
+      margin: 0 0 6px;
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .lock-card p {
+      margin: 0 0 18px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .pin-input {
+      width: 100%;
+      text-align: center;
+      letter-spacing: 10px;
+      font-size: 22px;
+      font-weight: 700;
+      padding: 12px 14px;
+      border: 1.5px solid var(--line);
+      border-radius: 12px;
+      outline: none;
+      background: #fffdfb;
+      color: var(--ink);
+      margin-bottom: 10px;
+    }
+
+    .pin-input:focus {
+      border-color: var(--accent);
+    }
+
+    .pin-error {
+      min-height: 20px;
+      font-size: 12.5px;
+      color: var(--danger);
+      margin-bottom: 10px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--ink);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover { background: #f5efe9; }
+
+    .btn-primary {
+      width: 100%;
+      padding: 12px;
+      font-size: 14px;
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-dark);
+      border-color: var(--accent-dark);
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+
+    .btn-danger-soft {
+      background: var(--danger-soft);
+      border-color: #f5c9c3;
+      color: var(--danger);
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 20px 14px 84px;
+    }
+
+    header.topbar {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+
+    .topbar-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .title-group h1 {
+      margin: 0;
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+    }
+
+    .title-group .sub {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .top-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .stat-box {
+      background: #fcfaf8;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .stat-label {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .progress-wrap {
+      margin-top: 12px;
+      background: #f0e8e1;
+      height: 8px;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), #df9d87);
+      transition: width 0.25s ease;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .stage-pills {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      -webkit-overflow-scrolling: touch;
+      max-width: 100%;
+    }
+
+    .pill {
+      flex: 0 0 auto;
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--muted);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .filter-group {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--muted);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .filter-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-dark);
+    }
+
+    .stage-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+      overflow: hidden;
+    }
+
+    .stage-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 14px 16px;
+      background: #fdfbfa;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .stage-title {
+      font-size: 15px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stage-meta {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .item-row {
+      padding: 11px 14px;
+      border-bottom: 1px solid #f3ede7;
+      transition: background 0.12s ease;
+    }
+
+    .item-row:last-child { border-bottom: none; }
+    .item-row:hover { background: #fffdfb; }
+    .item-row.done .item-title-text {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .item-main {
+      display: grid;
+      grid-template-columns: auto minmax(160px, 1.8fr) minmax(110px, 0.9fr) minmax(115px, 0.9fr) auto auto;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .chk {
+      width: 19px;
+      height: 19px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      margin: 0;
+    }
+
+    .title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .item-title-input {
+      width: 100%;
+      border: 1px solid transparent;
+      background: transparent;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+      padding: 5px 6px;
+      border-radius: 8px;
+    }
+
+    .item-title-input:focus {
+      outline: none;
+      background: #fff;
+      border-color: var(--accent);
+    }
+
+    .item-row.done .item-title-input {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .star-tag {
+      color: #d48a2a;
+      font-size: 11.5px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .field-input {
+      width: 100%;
+      border: 1px solid var(--line);
+      background: #fcfaf8;
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 12.5px;
+      color: var(--ink);
+    }
+
+    .field-input:focus {
+      outline: none;
+      background: #fff;
+      border-color: var(--accent);
+    }
+
+    .amount-input {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .icon-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      font-size: 15px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .icon-btn:hover { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-dark); }
+    .icon-btn.has-note {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-dark);
+    }
+    .icon-btn.has-note::after {
+      content: "";
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent-dark);
+    }
+
+    .icon-btn.del-btn:hover {
+      background: var(--danger-soft);
+      border-color: #f3b8b0;
+      color: var(--danger);
+    }
+
+    .comment-box {
+      margin-top: 8px;
+      margin-left: 27px;
+      padding: 8px 10px;
+      background: #faf5f0;
+      border-left: 3px solid var(--accent);
+      border-radius: 0 8px 8px 0;
+    }
+
+    .comment-textarea {
+      width: 100%;
+      min-height: 54px;
+      resize: vertical;
+      border: 1px solid #e4d8ce;
+      border-radius: 8px;
+      background: #fff;
+      padding: 7px 9px;
+      font-size: 12.5px;
+      color: var(--ink);
+      font-family: inherit;
+    }
+
+    .comment-textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .comment-preview {
+      margin-top: 6px;
+      margin-left: 27px;
+      font-size: 12px;
+      color: var(--muted);
+      white-space: pre-line;
+    }
+
+    .add-row {
+      padding: 10px 14px;
+      background: #fcfaf8;
+      border-top: 1px dashed var(--line);
+      display: flex;
+      justify-content: flex-start;
+    }
+
+    /* 모달 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(30, 24, 20, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 9000;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 520px;
+      background: var(--card);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.2);
+    }
+
+    .modal h3 { margin: 0 0 8px; font-size: 17px; }
+    .modal p { margin: 0 0 12px; font-size: 13px; color: var(--muted); }
+
+    .modal textarea {
+      width: 100%;
+      min-height: 150px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 12px;
+      font-family: monospace;
+      margin-bottom: 12px;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* 토스트 */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 20px;
+      transform: translateX(-50%) translateY(20px);
+      background: #2c2623;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 9500;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.2);
+    }
+
+    .toast.show {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast button {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    @media (max-width: 720px) {
+      .stats-grid { grid-template-columns: 1fr; gap: 8px; }
+      .item-main {
+        grid-template-columns: 24px 1fr auto auto;
+        gap: 8px;
+      }
+      .title-wrap {
+        grid-column: 2 / 5;
+      }
+      .field-schedule {
+        grid-column: 2 / 3;
+      }
+      .field-amount {
+        grid-column: 3 / 5;
+      }
+      .chk {
+        grid-row: 1;
+        grid-column: 1;
+      }
     }
   </style>
 </head>
-<body class="text-cream-900 min-h-screen pb-24 antialiased">
+<body>
+  <!-- 비밀번호 잠금 화면 (0925) -->
+  <div id="lockScreen">
+    <form class="lock-card" id="pinForm">
+      <div class="lock-badge">🔒</div>
+      <h2>결혼 준비 체크리스트</h2>
+      <p>접속 비밀번호(숫자 4자리)를 입력해 주세요.</p>
+      <input
+        type="password"
+        inputmode="numeric"
+        maxlength="4"
+        id="pinInput"
+        class="pin-input"
+        placeholder="••••"
+        autocomplete="off"
+        required
+      />
+      <div class="pin-error" id="pinError"></div>
+      <button type="submit" class="btn btn-primary">입장하기</button>
+    </form>
+  </div>
 
-  <!-- 상단 고정 헤더 & 전체 진행률 -->
-  <header class="sticky top-0 z-30 bg-[#FAF6F0]/95 backdrop-blur-md border-b border-cream-200 shadow-sm">
-    <div class="max-w-3xl mx-auto px-4 pt-4 pb-3">
-      <div class="flex items-start justify-between gap-2">
-        <div>
-          <div class="flex items-center gap-2 flex-wrap">
-            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-cream-200 text-cream-800">
-              📍 천안 예식 준비
-            </span>
-            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800">
-              ✓ 홍스웨딩 계약완료
-            </span>
-          </div>
-          <h1 class="text-xl sm:text-2xl font-bold text-cream-900 mt-1.5 tracking-tight">
-            결혼 준비 체크리스트
-          </h1>
+  <div class="container" id="appRoot" style="display:none;">
+    <header class="topbar">
+      <div class="topbar-head">
+        <div class="title-group">
+          <h1>💍 결혼 준비 체크리스트</h1>
+          <div class="sub">천안 · 홍스웨딩 계약 완료 · 더포레/비렌티 투어 예정 · 자동 저장됨</div>
         </div>
-
-        <!-- PC/모바일 데이터 백업 및 초기화 버튼 -->
-        <div class="flex items-center gap-1.5 shrink-0">
-          <button onclick="openBackupModal()" class="p-2 sm:px-3 sm:py-1.5 rounded-xl bg-white border border-cream-200 hover:bg-cream-100 text-cream-700 text-xs font-medium shadow-xs flex items-center gap-1 transition" title="데이터 백업 및 기기 이동">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/></svg>
-            <span class="hidden sm:inline">백업/불러오기</span>
-          </button>
+        <div class="top-actions">
+          <button type="button" class="btn btn-sm" id="backupBtn">백업/복원</button>
+          <button type="button" class="btn btn-sm" id="lockBtn">잠금</button>
+          <button type="button" class="btn btn-sm btn-danger-soft" id="resetBtn">초기화</button>
         </div>
       </div>
 
-      <!-- 전체 진행률 바 -->
-      <div class="mt-3 bg-white/90 rounded-2xl p-3 border border-cream-200 shadow-xs">
-        <div class="flex items-center justify-between text-xs sm:text-sm mb-1.5">
-          <span class="font-semibold text-cream-800">전체 준비 진행률</span>
-          <div class="flex items-center gap-2">
-            <span id="progress-count" class="text-cream-600 font-medium">0 / 0 완료</span>
-            <span id="progress-percent" class="font-bold text-cream-700 bg-cream-100 px-2 py-0.5 rounded-lg">0%</span>
-          </div>
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-label">전체 진행률</div>
+          <div class="stat-value" id="progressText">0 / 0 (0%)</div>
         </div>
-        <div class="w-full h-2.5 bg-cream-100 rounded-full overflow-hidden">
-          <div id="progress-bar" class="h-full bg-gradient-to-r from-cream-400 to-cream-600 rounded-full transition-all duration-500" style="width: 0%"></div>
+        <div class="stat-box">
+          <div class="stat-label">입력된 총 예산/금액</div>
+          <div class="stat-value" id="totalAmountText">0원</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">코멘트 기록 항목</div>
+          <div class="stat-value" id="commentCountText">0개</div>
         </div>
       </div>
+      <div class="progress-wrap">
+        <div class="progress-bar" id="progressBar"></div>
+      </div>
+    </header>
 
-      <!-- 필터 탭 & 단계 바로가기 -->
-      <div class="mt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-        <!-- 상태 필터 -->
-        <div class="inline-flex bg-cream-200/70 p-1 rounded-xl self-start">
-          <button onclick="setFilter('all')" id="filter-all" class="filter-btn px-3 py-1 rounded-lg text-xs font-semibold transition bg-white text-cream-900 shadow-xs">
-            전체
-          </button>
-          <button onclick="setFilter('todo')" id="filter-todo" class="filter-btn px-3 py-1 rounded-lg text-xs font-semibold transition text-cream-700 hover:text-cream-900">
-            남은 할 일
-          </button>
-          <button onclick="setFilter('done')" id="filter-done" class="filter-btn px-3 py-1 rounded-lg text-xs font-semibold transition text-cream-700 hover:text-cream-900">
-            완료됨
-          </button>
-        </div>
-
-        <!-- 시기별 빠른 이동 알약 버튼 -->
-        <div id="phase-nav" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
-          <!-- JS로 렌더링 -->
-        </div>
+    <div class="controls">
+      <div class="stage-pills" id="stagePills"></div>
+      <div class="filter-group">
+        <button type="button" class="filter-btn active" data-filter="all">전체</button>
+        <button type="button" class="filter-btn" data-filter="todo">미완료</button>
+        <button type="button" class="filter-btn" data-filter="done">완료</button>
       </div>
     </div>
-  </header>
 
-  <!-- 메인 타임라인 컨테이너 -->
-  <main class="max-w-3xl mx-auto px-4 pt-5 space-y-6" id="checklist-container">
-    <!-- JS로 각 시기별 카드 렌더링 -->
-  </main>
+    <main id="stagesContainer"></main>
+  </div>
 
-  <!-- 하단 안내 푸터 -->
-  <footer class="max-w-3xl mx-auto px-4 mt-10 text-center text-xs text-cream-600 space-y-1">
-    <p>작성한 체크 내역과 한 일 코멘트는 현재 브라우저에 자동 저장됩니다.</p>
-    <p>PC와 휴대폰 간 내용을 옮기려면 우측 상단 <strong>[백업/불러오기]</strong>를 이용하세요.</p>
-  </footer>
-
-  <!-- 백업 / 불러오기 / 초기화 모달 -->
-  <div id="backup-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/40 backdrop-blur-xs p-4">
-    <div class="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-xl border border-cream-200 space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 class="text-lg font-bold text-cream-900">데이터 백업 및 기기 이동</h3>
-        <button onclick="closeBackupModal()" class="p-1.5 rounded-full hover:bg-cream-100 text-cream-600">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-        </button>
-      </div>
-      <p class="text-xs sm:text-sm text-cream-700 leading-relaxed">
-        PC에서 정리한 체크리스트와 메모를 휴대폰으로 옮기거나 보관하려면 아래 코드 복사 또는 파일 저장을 이용해 주세요.
-      </p>
-
-      <div class="space-y-2">
-        <button onclick="copyBackupData()" class="w-full py-2.5 px-4 rounded-xl bg-cream-600 hover:bg-cream-700 text-white text-sm font-semibold transition flex items-center justify-center gap-2">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/></svg>
-          현재 체크 내역 코드 복사하기
-        </button>
-
-        <div class="pt-2 border-t border-cream-100">
-          <label class="block text-xs font-semibold text-cream-800 mb-1">복사한 백업 코드 붙여넣어 불러오기</label>
-          <textarea id="import-textarea" rows="3" placeholder="여기에 백업 코드를 붙여넣고 아래 버튼을 누르세요..." class="w-full rounded-xl border border-cream-200 p-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-cream-400 bg-cream-50/50"></textarea>
-          <button onclick="importBackupData()" class="mt-2 w-full py-2 px-4 rounded-xl bg-cream-100 hover:bg-cream-200 text-cream-900 text-xs font-semibold transition">
-            코드 적용하기
-          </button>
-        </div>
-      </div>
-
-      <div class="pt-3 border-t border-cream-100 flex items-center justify-between">
-        <span class="text-xs text-cream-500">처음 상태로 되돌리기</span>
-        <button onclick="confirmReset()" class="text-xs text-rose-600 hover:underline font-medium">
-          전체 초기화
-        </button>
+  <!-- 백업/복원 모달 -->
+  <div class="modal-backdrop" id="backupModal">
+    <div class="modal">
+      <h3>데이터 백업 및 복원</h3>
+      <p>현재 체크/일정/금액/코멘트 데이터를 복사해 보관하거나, 백업한 JSON을 붙여넣어 복원할 수 있습니다.</p>
+      <textarea id="backupTextarea" spellcheck="false"></textarea>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-sm" id="copyBackupBtn">복사하기</button>
+        <button type="button" class="btn btn-sm btn-primary" style="width:auto;" id="restoreBackupBtn">복원 적용</button>
+        <button type="button" class="btn btn-sm" id="closeBackupBtn">닫기</button>
       </div>
     </div>
   </div>
 
-  <!-- 토스트 알림 메시지 -->
-  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 translate-y-2">
-    <div id="toast-msg" class="bg-cream-900 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-full shadow-lg">
-      저장되었습니다
-    </div>
+  <!-- 실행 취소 토스트 -->
+  <div class="toast" id="toast">
+    <span id="toastMsg">항목이 삭제되었습니다.</span>
+    <button type="button" id="undoBtn">실행 취소</button>
   </div>
 
   <script>
-    // 로컬 스토리지 키
-    const STORAGE_KEY = 'cheonan_wedding_checklist_v1';
+    const PASSCODE = "0925";
+    const STORAGE_KEY = "wedding_checklist_v3_0925";
+    const SESSION_KEY = "wedding_unlocked_0925";
 
-    // 인스타그램 타임라인 기반 초기 데이터 (사용자 맞춤형 상태 반영)
-    const DEFAULT_DATA = [
+    const DEFAULT_STAGES = [
       {
-        id: 'phase-12-15',
-        emoji: '💒',
-        shortTitle: '12~15개월 전',
-        title: '결혼 12~15개월 전',
-        subtitle: '큰 틀과 웨딩홀·플래너를 확정하는 시작 단계',
+        id: "12-15m",
+        title: "결혼 12~15개월 전",
         items: [
-          { id: '1-1', text: '양가 부모님 인사드리기', stars: 0, done: false, comment: '', isCustom: false },
-          { id: '1-2', text: '상견례', stars: 0, done: false, comment: '', isCustom: false },
-          { id: '1-3', text: '프로포즈', stars: 0, done: false, comment: '', isCustom: false },
-          { id: '1-4', text: '웨딩홀 투어', stars: 0, done: false, comment: '다음주 목요일 천안 더포레, 비렌티 투어 예정!', isCustom: false },
-          { id: '1-5', text: '플래너 투어', stars: 0, done: true, comment: '홍스웨딩 계약 완료 ✓', isCustom: false },
-          { id: '1-6', text: '결혼예산 확정', stars: 0, done: false, comment: '', isCustom: false },
-          { id: '1-7', text: '스드메 상담 및 계약', stars: 0, done: false, comment: '', isCustom: false }
+          { title: "양가 부모님 인사드리기", star: "", schedule: "", amount: 0, comment: "" },
+          { title: "상견례", star: "", schedule: "", amount: 0, comment: "" },
+          { title: "프로포즈", star: "", schedule: "", amount: 0, comment: "" },
+          { title: "웨딩홀 투어", star: "", schedule: "다음주 목요일", amount: 0, comment: "천안 더포레, 비렌티 웨딩홀 투어 예정" },
+          { title: "플래너 투어", star: "", schedule: "계약 완료", amount: 0, comment: "홍스웨딩 계약 완료", done: true },
+          { title: "결혼예산 확정", star: "", schedule: "", amount: 0, comment: "" },
+          { title: "스드메 상담 및 계약", star: "", schedule: "", amount: 0, comment: "" }
         ]
       },
       {
-        id: 'phase-10',
-        emoji: '👗',
-        shortTitle: '10개월 전',
-        title: '결혼 10개월 전',
-        subtitle: '인기 업체 예약 및 드레스·스냅 픽스',
+        id: "10m",
+        title: "결혼 10개월 전",
         items: [
-          { id: '2-1', text: '헤어변형 예약', stars: 3, done: false, comment: '', isCustom: false },
-          { id: '2-2', text: '드레스투어', stars: 0, done: false, comment: '', isCustom: false },
-          { id: '2-3', text: '촬영드레스 확정', stars: 0, done: false, comment: '', isCustom: false },
-          { id: '2-4', text: '신랑 예복 상담', stars: 0, done: false, comment: '', isCustom: false },
-          { id: '2-5', text: '신혼여행지 정하기', stars: 0, done: false, comment: '', isCustom: false },
-          { id: '2-6', text: '아이폰스냅 예약', stars: 2, done: false, comment: '', isCustom: false },
-          { id: '2-7', text: '본식스냅 예약', stars: 1, done: false, comment: '', isCustom: false }
+          { title: "헤어변형 예약", star: "★★★", schedule: "", amount: 0, comment: "" },
+          { title: "드레스투어", star: "", schedule: "", amount: 0, comment: "" },
+          { title: "촬영드레스 확정", star: "", schedule: "", amount: 0, comment: "" },
+          { title: "신랑 예복 상담", star: "", schedule: "", amount: 0, comment: "" },
+          { title: "신혼여행지 정하기", star: "", schedule: "", amount: 0, comment: "" },
+          { title: "아이폰스냅 예약", star: "★★", schedule: "", amount: 0, comment: "" },
+          { title: "본식스냅 예약", star: "★", schedule: "", amount: 0, comment: "" }
         ]
       },
       {
-        id: 'phase-6',
-        emoji: '💍',
-        shortTitle: '6개월 전',
-        title: '결혼 6개월 전',
-        subtitle: '웨딩촬영 진행 및 허니문·예물 준비',
+        id: "6m",
+        title: "결혼 6개월 전",
         items: [
-          { id: '3-1', text: '웨딩링 픽업', stars: 3, done: false, comment: '', isCustom: false },
-          { id: '3-2', text: '웨딩촬영 & 셀렉', stars: 0, done: false, comment: '', isCustom: false },
-          { id: '3-3', text: '신혼여행 관련 예약', stars: 0, done: false, comment: '', isCustom: false },
-          { id: '3-4', text: '혼주 메이크업 예약', stars: 0, done: false, comment: '', isCustom: false },
-          { id: '3-5', text: '웨딩촬영 보정 의뢰', stars: 0, done: false, comment: '', isCustom: false },
-          { id: '3-6', text: '경락 관리 시작', stars: 0, done: false, comment: '', isCustom: false }
+          { title: "웨딩링 픽업", star: "★★★", schedule: "", amount: 0, comment: "" },
+          { title: "웨딩촬영 & 셀렉", star: "", schedule: "", amount: 0, comment: "" },
+          { title: "신혼여행 관련 예약", star: "", schedule: "", amount: 0, comment: "" },
+          { title: "혼주 메이크업 예약", star: "", schedule: "", amount: 0, comment: "" },
+          { title: "웨딩촬영 보정 의뢰", star: "", schedule: "", amount: 0, comment: "" },
+          { title: "경락 관리 시작", star: "", schedule: "", amount: 0, comment: "" }
         ]
       },
       {
-        id: 'phase-4',
-        emoji: '💌',
-        shortTitle: '4개월 전',
-        title: '결혼 4개월 전',
-        subtitle: '청첩장 제작 및 청첩장 모임 시작',
+        id: "4m",
+        title: "결혼 4개월 전",
         items: [
-          { id: '4-1', text: '청첩장 제작', stars: 0, done: false, comment: '', isCustom: false },
-          { id: '4-2', text: '청모 약속 잡기', stars: 0, done: false, comment: '', isCustom: false },
-          { id: '4-3', text: '상견례 진행 (안 했다면)', stars: 0, done: false, comment: '', isCustom: false },
-          { id: '4-4', text: '모바일 청첩장 제작', stars: 0, done: false, comment: '', isCustom: false }
+          { title: "청첩장 제작", star: "", schedule: "", amount: 0, comment: "" },
+          { title: "청모 약속 잡기", star: "", schedule: "", amount: 0, comment: "" },
+          { title: "상견례 진행 (안 했다면)", star: "", schedule: "", amount: 0, comment: "" },
+          { title: "모바일 청첩장 제작", star: "", schedule: "", amount: 0, comment: "" }
         ]
       },
       {
-        id: 'phase-2',
-        emoji: '🥂',
-        shortTitle: '2개월 전',
-        title: '결혼 2개월 전',
-        subtitle: '혼주 의상·웨딩홀 시식 및 본격적인 청모',
+        id: "2m",
+        title: "결혼 2개월 전",
         items: [
-          { id: '5-1', text: '혼주 한복투어', stars: 0, done: false, comment: '', isCustom: false },
-          { id: '5-2', text: '혼주 양복구매', stars: 0, done: false, comment: '', isCustom: false },
-          { id: '5-3', text: '웨딩홀 시식', stars: 0, done: false, comment: '', isCustom: false },
-          { id: '5-4', text: '식순 초안 준비', stars: 0, done: false, comment: '', isCustom: false },
-          { id: '5-5', text: '보증인원 예상', stars: 0, done: false, comment: '', isCustom: false },
-          { id: '5-6', text: '무한의 청모', stars: 3, done: false, comment: '', isCustom: false }
+          { title: "혼주 한복투어", star: "", schedule: "", amount: 0, comment: "" },
+          { title: "혼주 양복구매", star: "", schedule: "", amount: 0, comment: "" },
+          { title: "웨딩홀 시식", star: "", schedule: "", amount: 0, comment: "" },
+          { title: "식순 초안 준비", star: "", schedule: "", amount: 0, comment: "" },
+          { title: "보증인원 예상", star: "", schedule: "", amount: 0, comment: "" },
+          { title: "무한의 청모", star: "★★★", schedule: "", amount: 0, comment: "" }
         ]
       },
       {
-        id: 'phase-1',
-        emoji: '💐',
-        shortTitle: '1개월 전',
-        title: '결혼 1개월 전',
-        subtitle: '본식 가봉 및 예식 디테일 최종 점검',
+        id: "1m",
+        title: "결혼 1개월 전",
         items: [
-          { id: '6-1', text: '답례품 준비', stars: 0, done: false, comment: '', isCustom: false },
-          { id: '6-2', text: '보증인원 확정', stars: 0, done: false, comment: '', isCustom: false },
-          { id: '6-3', text: '식순 준비', stars: 0, done: false, comment: '', isCustom: false },
-          { id: '6-4', text: '웨딩홀 음원 준비', stars: 0, done: false, comment: '', isCustom: false },
-          { id: '6-5', text: '혼인서약서 준비', stars: 0, done: false, comment: '', isCustom: false },
-          { id: '6-6', text: '사회자/축가/축사 준비', stars: 0, done: false, comment: '', isCustom: false },
-          { id: '6-7', text: '본식부케', stars: 0, done: false, comment: '', isCustom: false },
-          { id: '6-8', text: '식권준비', stars: 0, done: false, comment: '', isCustom: false },
-          { id: '6-9', text: '가방순이', stars: 0, done: false, comment: '', isCustom: false },
-          { id: '6-10', text: '본식가봉', stars: 3, done: false, comment: '', isCustom: false }
+          { title: "답례품 준비", star: "", schedule: "", amount: 0, comment: "" },
+          { title: "보증인원 확정", star: "", schedule: "", amount: 0, comment: "" },
+          { title: "식순 준비", star: "", schedule: "", amount: 0, comment: "" },
+          { title: "웨딩홀 음원 준비", star: "", schedule: "", amount: 0, comment: "" },
+          { title: "혼인서약서 준비", star: "", schedule: "", amount: 0, comment: "" },
+          { title: "사회자/축가/축사 준비", star: "", schedule: "", amount: 0, comment: "" },
+          { title: "본식부케", star: "", schedule: "", amount: 0, comment: "" },
+          { title: "식권준비", star: "", schedule: "", amount: 0, comment: "" },
+          { title: "가방순이", star: "", schedule: "", amount: 0, comment: "" },
+          { title: "본식가봉", star: "★★★", schedule: "", amount: 0, comment: "" }
         ]
       },
       {
-        id: 'phase-2w',
-        emoji: '✈️',
-        shortTitle: '2주~하루 전',
-        title: '결혼 2주~하루 전',
-        subtitle: '최종 피팅·뷰티 케어·잔금 및 허니문 짐 싸기',
+        id: "2w-1d",
+        title: "결혼 2주~하루 전",
         items: [
-          { id: '7-1', text: '청심환 준비', stars: 0, done: false, comment: '', isCustom: false },
-          { id: '7-2', text: '드레스 사이즈 최종피팅', stars: 0, done: false, comment: '', isCustom: false },
-          { id: '7-3', text: '웨딩 네일, 렌즈, 염색 등', stars: 0, done: false, comment: '', isCustom: false },
-          { id: '7-4', text: '신랑 머리도 챙겨주기', stars: 0, done: false, comment: '', isCustom: false },
-          { id: '7-5', text: '잔금 정리', stars: 0, done: false, comment: '', isCustom: false },
-          { id: '7-6', text: '예물 챙기기 (반지)', stars: 0, done: false, comment: '', isCustom: false },
-          { id: '7-7', text: '신혼여행 환전', stars: 0, done: false, comment: '', isCustom: false },
-          { id: '7-8', text: '캐리어 싸기', stars: 0, done: false, comment: '', isCustom: false },
-          { id: '7-9', text: '여행자보험', stars: 0, done: false, comment: '', isCustom: false }
+          { title: "청심환 준비", star: "", schedule: "", amount: 0, comment: "" },
+          { title: "드레스 사이즈 최종피팅", star: "", schedule: "", amount: 0, comment: "" },
+          { title: "웨딩 네일, 렌즈, 염색 등", star: "", schedule: "", amount: 0, comment: "" },
+          { title: "신랑 머리도 챙겨주기", star: "", schedule: "", amount: 0, comment: "" },
+          { title: "잔금 정리", star: "", schedule: "", amount: 0, comment: "" },
+          { title: "예물 챙기기 (반지)", star: "", schedule: "", amount: 0, comment: "" },
+          { title: "신혼여행 환전", star: "", schedule: "", amount: 0, comment: "" },
+          { title: "캐리어 싸기", star: "", schedule: "", amount: 0, comment: "" },
+          { title: "여행자보험", star: "", schedule: "", amount: 0, comment: "" }
         ]
       }
     ];
 
-    let checklistData = [];
-    let currentFilter = 'all'; // 'all' | 'todo' | 'done'
-    let editingCommentId = null; // 현재 코멘트 입력창이 열린 항목 ID
-    let addingItemPhaseId = null; // 현재 새 항목 추가창이 열린 단계 ID
-
-    // 초기화: localStorage에서 불러오거나 기본 데이터 사용
-    function loadData() {
-      try {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        if (saved) {
-          checklistData = JSON.parse(saved);
-        } else {
-          checklistData = JSON.parse(JSON.stringify(DEFAULT_DATA));
-          saveData(false);
-        }
-      } catch (e) {
-        console.error('데이터 로드 오류:', e);
-        checklistData = JSON.parse(JSON.stringify(DEFAULT_DATA));
-      }
+    function uid() {
+      return "it_" + Math.random().toString(36).slice(2, 9);
     }
 
-    // 데이터 저장
-    function saveData(showToastMsg = true) {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(checklistData));
-        if (showToastMsg) showToast('저장되었습니다 ✓');
-      } catch (e) {
-        console.error('저장 오류:', e);
-      }
+    function createInitialState() {
+      return {
+        activeStage: "all",
+        filter: "all",
+        openComments: {},
+        stages: DEFAULT_STAGES.map(st => ({
+          id: st.id,
+          title: st.title,
+          items: st.items.map(it => ({
+            id: uid(),
+            title: it.title,
+            star: it.star || "",
+            done: Boolean(it.done),
+            schedule: it.schedule || "",
+            amount: Number(it.amount) || 0,
+            comment: it.comment || ""
+          }))
+        }))
+      };
     }
 
-    // 토스트 알림 표시
+    let state = loadState();
+    let lastDeleted = null;
     let toastTimer = null;
-    function showToast(msg) {
-      const toast = document.getElementById('toast');
-      const toastMsg = document.getElementById('toast-msg');
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createInitialState();
+        const parsed = JSON.parse(raw);
+        if (!parsed || !Array.isArray(parsed.stages)) return createInitialState();
+        return {
+          activeStage: parsed.activeStage || "all",
+          filter: parsed.filter || "all",
+          openComments: parsed.openComments || {},
+          stages: parsed.stages
+        };
+      } catch (e) {
+        return createInitialState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn("저장 실패", e);
+      }
+    }
+
+    function formatWon(num) {
+      const n = Number(num) || 0;
+      return n.toLocaleString("ko-KR") + "원";
+    }
+
+    function parseNumber(val) {
+      const digits = String(val || "").replace(/[^0-9]/g, "");
+      return digits ? Number(digits) : 0;
+    }
+
+    function showToast(msg, canUndo = false) {
+      const toast = document.getElementById("toast");
+      const toastMsg = document.getElementById("toastMsg");
+      const undoBtn = document.getElementById("undoBtn");
       toastMsg.textContent = msg;
-      toast.classList.remove('opacity-0', 'translate-y-2');
-      toast.classList.add('opacity-100', 'translate-y-0');
+      undoBtn.style.display = canUndo ? "inline-block" : "none";
+      toast.classList.add("show");
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => {
-        toast.classList.add('opacity-0', 'translate-y-2');
-        toast.classList.remove('opacity-100', 'translate-y-0');
-      }, 1800);
+        toast.classList.remove("show");
+        lastDeleted = null;
+      }, 4500);
     }
 
-    // 필터 변경
-    function setFilter(filter) {
-      currentFilter = filter;
-      document.querySelectorAll('.filter-btn').forEach(btn => {
-        btn.classList.remove('bg-white', 'text-cream-900', 'shadow-xs');
-        btn.classList.add('text-cream-700');
-      });
-      const activeBtn = document.getElementById(`filter-${filter}`);
-      activeBtn.classList.add('bg-white', 'text-cream-900', 'shadow-xs');
-      activeBtn.classList.remove('text-cream-700');
-      render();
-    }
+    function updateSummary() {
+      let totalItems = 0;
+      let doneItems = 0;
+      let totalAmount = 0;
+      let commentCount = 0;
 
-    // 체크박스 토글
-    function toggleItem(phaseId, itemId) {
-      const phase = checklistData.find(p => p.id === phaseId);
-      if (!phase) return;
-      const item = phase.items.find(i => i.id === itemId);
-      if (!item) return;
-
-      item.done = !item.done;
-      saveData(true);
-      render();
-    }
-
-    // 코멘트 입력창 열기/닫기
-    function toggleCommentEdit(itemId) {
-      if (editingCommentId === itemId) {
-        editingCommentId = null;
-      } else {
-        editingCommentId = itemId;
-      }
-      render();
-      if (editingCommentId) {
-        setTimeout(() => {
-          const input = document.getElementById(`comment-input-${itemId}`);
-          if (input) {
-            input.focus();
-            input.setSelectionRange(input.value.length, input.value.length);
-          }
-        }, 30);
-      }
-    }
-
-    // 코멘트 저장
-    function saveComment(phaseId, itemId) {
-      const input = document.getElementById(`comment-input-${itemId}`);
-      if (!input) return;
-      const phase = checklistData.find(p => p.id === phaseId);
-      const item = phase?.items.find(i => i.id === itemId);
-      if (item) {
-        item.comment = input.value.trim();
-        editingCommentId = null;
-        saveData(true);
-        render();
-      }
-    }
-
-    // 새 항목 추가창 토글
-    function toggleAddItem(phaseId) {
-      addingItemPhaseId = addingItemPhaseId === phaseId ? null : phaseId;
-      render();
-      if (addingItemPhaseId) {
-        setTimeout(() => {
-          const input = document.getElementById(`new-item-input-${phaseId}`);
-          if (input) input.focus();
-        }, 30);
-      }
-    }
-
-    // 새 항목 추가 실행
-    function addNewItem(phaseId) {
-      const input = document.getElementById(`new-item-input-${phaseId}`);
-      const commentInput = document.getElementById(`new-item-comment-${phaseId}`);
-      if (!input) return;
-      const text = input.value.trim();
-      if (!text) return;
-
-      const phase = checklistData.find(p => p.id === phaseId);
-      if (phase) {
-        phase.items.push({
-          id: 'custom-' + Date.now(),
-          text: text,
-          stars: 0,
-          done: false,
-          comment: commentInput ? commentInput.value.trim() : '',
-          isCustom: true
+      state.stages.forEach(st => {
+        st.items.forEach(it => {
+          totalItems += 1;
+          if (it.done) doneItems += 1;
+          totalAmount += Number(it.amount) || 0;
+          if (it.comment && it.comment.trim().length > 0) commentCount += 1;
         });
-        addingItemPhaseId = null;
-        saveData(true);
-        render();
-      }
+      });
+
+      const pct = totalItems ? Math.round((doneItems / totalItems) * 100) : 0;
+      document.getElementById("progressText").textContent = `${doneItems} / ${totalItems} (${pct}%)`;
+      document.getElementById("totalAmountText").textContent = formatWon(totalAmount);
+      document.getElementById("commentCountText").textContent = `${commentCount}개`;
+      document.getElementById("progressBar").style.width = `${pct}%`;
     }
 
-    // 직접 추가한 항목 삭제
-    function deleteCustomItem(phaseId, itemId) {
-      const phase = checklistData.find(p => p.id === phaseId);
-      if (!phase) return;
-      phase.items = phase.items.filter(i => i.id !== itemId);
-      saveData(true);
-      render();
+    function renderPills() {
+      const pillsEl = document.getElementById("stagePills");
+      const allBtn = `<button type="button" class="pill ${state.activeStage === "all" ? "active" : ""}" data-stage="all">전체 단계</button>`;
+      const stageBtns = state.stages
+        .map(st => `<button type="button" class="pill ${state.activeStage === st.id ? "active" : ""}" data-stage="${st.id}">${st.title}</button>`)
+        .join("");
+      pillsEl.innerHTML = allBtn + stageBtns;
+
+      pillsEl.querySelectorAll(".pill").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.activeStage = btn.dataset.stage;
+          saveState();
+          render();
+        });
+      });
     }
 
-    // 특정 단계로 부드럽게 스크롤 이동
-    function scrollToPhase(phaseId) {
-      const el = document.getElementById(phaseId);
-      if (el) {
-        const headerOffset = 165;
-        const elementPosition = el.getBoundingClientRect().top;
-        const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
-        window.scrollTo({ top: offsetPosition, behavior: 'smooth' });
-      }
-    }
+    function render() {
+      updateSummary();
+      renderPills();
 
-    // 별점 HTML 생성
-    function renderStars(count) {
-      if (!count || count <= 0) return '';
-      return `<span class="text-amber-500 text-xs sm:text-sm tracking-tighter ml-1" title="중요도">${'★'.repeat(count)}</span>`;
-    }
+      document.querySelectorAll(".filter-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.filter === state.filter);
+      });
 
-    // HTML 이스케이프 (XSS 방지)
-    function escapeHtml(str) {
-      if (!str) return '';
-      return str
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
-    }
-  <!-- 토스트 알림 메시지 (실행 취소 버튼 포함 가능) -->
-  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 translate-y-2 w-max max-w-[92vw]">
-    <div class="bg-cream-900 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-full shadow-lg flex items-center gap-3">
-      <span id="toast-msg">저장되었습니다</span>
-      <button id="toast-undo-btn" onclick="undoDelete()" class="hidden pointer-events-auto px-2.5 py-0.5 rounded-full bg-cream-500 hover:bg-cream-400 text-white text-xs font-bold transition shrink-0">
-        실행 취소
-      </button>
-    </div>
-  </div>
+      const container = document.getElementById("stagesContainer");
+      const visibleStages = state.activeStage === "all"
+        ? state.stages
+        : state.stages.filter(s => s.id === state.activeStage);
 
-  <script>
-// ... existing code ... -->
-    let checklistData = [];
-    let currentFilter = 'all'; // 'all' | 'todo' | 'done'
-    let editingCommentId = null; // 현재 코멘트 입력창이 열린 항목 ID
-    let addingItemPhaseId = null; // 현재 새 항목 추가창이 열린 단계 ID
-    let lastDeletedState = null; // 삭제 실행 취소용 백업 스냅샷
+      container.innerHTML = visibleStages.map(stage => {
+        const stageAmount = stage.items.reduce((acc, x) => acc + (Number(x.amount) || 0), 0);
+        const stageDone = stage.items.filter(x => x.done).length;
 
-    // 초기화: localStorage에서 불러오거나 기본 데이터 사용
-// ... existing code ... -->
-    // 토스트 알림 표시 (withUndo가 true면 실행 취소 버튼 노출)
-    let toastTimer = null;
-    function showToast(msg, withUndo = false) {
-      const toast = document.getElementById('toast');
-      const toastMsg = document.getElementById('toast-msg');
-      const undoBtn = document.getElementById('toast-undo-btn');
+        const filteredItems = stage.items.filter(it => {
+          if (state.filter === "done") return it.done;
+          if (state.filter === "todo") return !it.done;
+          return true;
+        });
 
-      toastMsg.textContent = msg;
-      if (withUndo) {
-        undoBtn.classList.remove('hidden');
-      } else {
-        undoBtn.classList.add('hidden');
-      }
+        const rowsHtml = filteredItems.map(item => {
+          const isOpen = Boolean(state.openComments[item.id]);
+          const hasComment = Boolean(item.comment && item.comment.trim().length > 0);
+          const amountDisplay = item.amount ? Number(item.amount).toLocaleString("ko-KR") : "";
 
-      toast.classList.remove('opacity-0', 'translate-y-2');
-      toast.classList.add('opacity-100', 'translate-y-0');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        toast.classList.add('opacity-0', 'translate-y-2');
-        toast.classList.remove('opacity-100', 'translate-y-0');
-        setTimeout(() => {
-          undoBtn.classList.add('hidden');
-          lastDeletedState = null;
-        }, 300);
-      }, withUndo ? 4000 : 1800);
-    }
-
-    // 필터 변경
-// ... existing code ... -->
-        addingItemPhaseId = null;
-        saveData(true);
-        render();
-      }
-    }
-
-    // 개별 항목 삭제 (기본 항목 및 직접 추가 항목 모두 지원 + 실행 취소 스냅샷 저장)
-    function deleteItem(phaseId, itemId) {
-      const phase = checklistData.find(p => p.id === phaseId);
-      if (!phase) return;
-      const targetItem = phase.items.find(i => i.id === itemId);
-      if (!targetItem) return;
-
-      // 실행 취소를 위해 삭제 직전 전체 데이터 백업
-      lastDeletedState = JSON.stringify(checklistData);
-
-      phase.items = phase.items.filter(i => i.id !== itemId);
-      if (editingCommentId === itemId) editingCommentId = null;
-
-      saveData(false);
-      render();
-      showToast(`'${targetItem.text}' 항목이 삭제되었습니다.`, true);
-    }
-
-    // 삭제 실행 취소
-    function undoDelete() {
-      if (!lastDeletedState) return;
-      try {
-        checklistData = JSON.parse(lastDeletedState);
-        lastDeletedState = null;
-        saveData(false);
-        render();
-        showToast('삭제가 취소되었습니다 ✓', false);
-      } catch (e) {
-        console.error('실행 취소 오류:', e);
-      }
-    }
-
-    // 특정 단계로 부드럽게 스크롤 이동
-// ... existing code ... -->
-                    <!-- 우측 액션 버튼: 한 일 코멘트 버튼 + 항목 삭제 버튼 -->
-                    <div class="flex items-center gap-1 shrink-0">
-                      <button onclick="toggleCommentEdit('${item.id}')"
-                        class="px-2 py-1 rounded-lg text-xs font-medium transition flex items-center gap-1
-                        ${hasComment || isEditing
-                          ? 'bg-cream-100 text-cream-800 hover:bg-cream-200'
-                          : 'text-cream-500 hover:bg-cream-100 hover:text-cream-800'}">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
-                        <span>${hasComment ? '수정' : '메모'}</span>
-                      </button>
-
-                      <button onclick="deleteItem('${phase.id}', '${item.id}')"
-                        aria-label="${escapeHtml(item.text)} 삭제"
-                        title="항목 삭제"
-                        class="p-1.5 rounded-lg text-cream-400 hover:text-rose-600 hover:bg-rose-50 transition">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
-                      </button>
-                    </div>
-                  </div>
-
-                  <!-- 저장된 코멘트 표시 박스 (클릭 시 바로 수정 가능) -->
-                  ${hasComment && !isEditing ? `
-                    <div onclick="toggleCommentEdit('${item.id}')"
-                      class="mt-2 px-3 py-2 rounded-xl bg-cream-100/75 border border-cream-200/70 text-xs sm:text-sm text-cream-800 cursor-pointer hover:bg-cream-100 transition flex items-start gap-1.5">
-                      <span class="text-cream-500 shrink-0 mt-0.5">📝</span>
-                      <p class="whitespace-pre-line break-words leading-relaxed">${escapeHtml(item.comment)}</p>
-                    </div>
-                  ` : ''}
-
-                  <!-- 코멘트 입력/수정 폼 -->
-                  ${isEditing ? `
-                    <div class="mt-2.5 space-y-2 bg-cream-50 p-2.5 rounded-xl border border-cream-300">
-                      <textarea id="comment-input-${item.id}" rows="2"
-                        placeholder="한 일, 계약 업체명, 견적, 투어 후기 등을 간단히 적어보세요..."
-                        onkeydown="if(event.key==='Enter' && !event.shiftKey){ event.preventDefault(); saveComment('${phase.id}', '${item.id}'); }"
-                        class="w-full rounded-lg border border-cream-200 bg-white px-3 py-2 text-xs sm:text-sm text-cream-900 focus:outline-none focus:ring-2 focus:ring-cream-400">${escapeHtml(item.comment)}</textarea>
-                      <div class="flex items-center justify-end gap-1.5">
-                        <button onclick="toggleCommentEdit('${item.id}')"
-                          class="px-3 py-1 rounded-lg text-xs font-medium text-cream-600 hover:bg-cream-200/60 transition">
-                          취소
-                        </button>
-                        <button onclick="saveComment('${phase.id}', '${item.id}')"
-                          class="px-3.5 py-1 rounded-lg text-xs font-semibold bg-cream-600 hover:bg-cream-700 text-white transition">
-                          저장
-                        </button>
-                      </div>
-                    </div>
-                  ` : ''}
+          return `
+            <div class="item-row ${item.done ? "done" : ""}" data-id="${item.id}">
+              <div class="item-main">
+                <input type="checkbox" class="chk" ${item.done ? "checked" : ""} aria-label="완료 체크" />
+                <div class="title-wrap">
+                  <input type="text" class="item-title-input" value="${escapeAttr(item.title)}" placeholder="항목 제목 입력" />
+                  ${item.star ? `<span class="star-tag">${item.star}</span>` : ""}
                 </div>
+                <input
+                  type="text"
+                  class="field-input field-schedule"
+                  value="${escapeAttr(item.schedule || "")}"
+                  placeholder="일정 (예: 12/10)"
+                />
+                <input
+                  type="text"
+                  inputmode="numeric"
+                  class="field-input field-amount amount-input"
+                  value="${amountDisplay}"
+                  placeholder="금액 (원)"
+                />
+                <button
+                  type="button"
+                  class="icon-btn comment-toggle ${hasComment ? "has-note" : ""}"
+                  title="추가 코멘트 작성/보기"
+                >+</button>
+                <button
+                  type="button"
+                  class="icon-btn del-btn"
+                  title="항목 삭제"
+                >🗑</button>
               </div>
+              ${isOpen ? `
+                <div class="comment-box">
+                  <textarea class="comment-textarea" placeholder="추가 코멘트, 계약 메모, 투어 후기 등을 적어두세요...">${escapeHtml(item.comment || "")}</textarea>
+                </div>
+              ` : (hasComment ? `
+                <div class="comment-preview">💬 ${escapeHtml(item.comment)}</div>
+              ` : "")}
             </div>
           `;
-        }).join('');
+        }).join("");
 
         return `
-          <section id="${phase.id}" class="bg-white/95 rounded-3xl border border-cream-200 shadow-sm overflow-hidden">
-            <!-- 단계 헤더 (인스타그램 타이틀 배지 스타일) -->
-            <div class="px-4 sm:px-6 pt-5 pb-3.5 bg-gradient-to-b from-cream-100/80 to-white border-b border-cream-100">
-              <div class="flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2">
-                  <span class="text-xl sm:text-2xl">${phase.emoji}</span>
-                  <h2 class="text-base sm:text-lg font-bold text-cream-900 bg-cream-200/70 px-3 py-0.5 rounded-xl">
-                    ${phase.title}
-                  </h2>
-                </div>
-                <span class="text-xs font-semibold px-2.5 py-1 rounded-full
-                  ${doneInPhase === totalInPhase
-                    ? 'bg-emerald-100 text-emerald-800'
-                    : 'bg-cream-100 text-cream-700'}">
-                  ${doneInPhase} / ${totalInPhase}
-                </span>
-              </div>
-              <p class="text-xs text-cream-600 mt-1.5 pl-1">${phase.subtitle}</p>
+          <section class="stage-card" data-stage-id="${stage.id}">
+            <div class="stage-header">
+              <div class="stage-title">${escapeHtml(stage.title)}</div>
+              <div class="stage-meta">완료 ${stageDone}/${stage.items.length} · 합계 ${formatWon(stageAmount)}</div>
             </div>
-
-            <!-- 체크리스트 항목 목록 -->
-            <div class="p-3.5 sm:p-5 space-y-2.5">
-              ${itemsHtml}
-
-              <!-- 직접 항목 추가 영역 -->
-              ${addingItemPhaseId === phase.id ? `
-                <div class="mt-2 p-3.5 rounded-2xl bg-cream-50 border border-cream-300 space-y-2">
-                  <input id="new-item-input-${phase.id}" type="text"
-                    placeholder="추가할 준비 항목 입력 (예: 본식 DVD 예약)"
-                    onkeydown="if(event.key==='Enter'){ event.preventDefault(); addNewItem('${phase.id}'); }"
-                    class="w-full rounded-xl border border-cream-200 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-cream-400" />
-                  <input id="new-item-comment-${phase.id}" type="text"
-                    placeholder="간단 메모 (선택사항)"
-                    onkeydown="if(event.key==='Enter'){ event.preventDefault(); addNewItem('${phase.id}'); }"
-                    class="w-full rounded-xl border border-cream-200 bg-white px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-cream-400" />
-                  <div class="flex justify-end gap-1.5 pt-1">
-                    <button onclick="toggleAddItem('${phase.id}')" class="px-3 py-1.5 rounded-xl text-xs font-medium text-cream-600 hover:bg-cream-200/60">취소</button>
-                    <button onclick="addNewItem('${phase.id}')" class="px-4 py-1.5 rounded-xl text-xs font-semibold bg-cream-600 hover:bg-cream-700 text-white">추가하기</button>
-                  </div>
-                </div>
-              ` : `
-                <button onclick="toggleAddItem('${phase.id}')"
-                  class="w-full mt-1 py-2 rounded-xl border border-dashed border-cream-300 text-xs font-medium text-cream-600 hover:text-cream-900 hover:bg-cream-50 transition flex items-center justify-center gap-1">
-                  <span>+ 이 시기에 항목 직접 추가</span>
-                </button>
-              `}
+            <div class="stage-items">
+              ${rowsHtml || `<div style="padding:14px;font-size:12.5px;color:var(--muted);">조건에 맞는 항목이 없습니다.</div>`}
+            </div>
+            <div class="add-row">
+              <button type="button" class="btn btn-sm add-item-btn" data-stage-id="${stage.id}">+ 항목 추가</button>
             </div>
           </section>
         `;
-      }).join('');
+      }).join("");
 
-      if (renderedPhasesCount === 0) {
-        container.innerHTML = `
-          <div class="bg-white/90 rounded-3xl border border-cream-200 p-10 text-center space-y-2">
-            <p class="text-base font-semibold text-cream-800">해당 조건의 항목이 없습니다.</p>
-            <p class="text-xs text-cream-600">상단 필터에서 '전체'를 선택해 모든 결혼 준비 항목을 확인해 보세요.</p>
-          </div>
-        `;
+      bindEvents();
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str).replace(/'/g, "&#39;");
+    }
+
+    function findItem(itemId) {
+      for (const st of state.stages) {
+        const idx = st.items.findIndex(x => x.id === itemId);
+        if (idx !== -1) return { stage: st, item: st.items[idx], index: idx };
       }
+      return null;
     }
 
-    // 백업 모달 제어
-    function openBackupModal() {
-      const modal = document.getElementById('backup-modal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-      document.getElementById('import-textarea').value = '';
-    }
-
-    function closeBackupModal() {
-      const modal = document.getElementById('backup-modal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    // 백업 코드 클립보드 복사 (iFrame 호환 execCommand 사용)
-    function copyBackupData() {
-      const jsonStr = JSON.stringify(checklistData);
-      const tempInput = document.createElement('textarea');
-      tempInput.value = jsonStr;
-      document.body.appendChild(tempInput);
-      tempInput.select();
-      try {
-        document.execCommand('copy');
-        showToast('백업 코드가 클립보드에 복사되었습니다!');
-      } catch (err) {
-        showToast('복사에 실패했습니다. 다시 시도해 주세요.');
-      }
-      document.body.removeChild(tempInput);
-    }
-
-    // 백업 코드 불러오기
-    function importBackupData() {
-      const raw = document.getElementById('import-textarea').value.trim();
-      if (!raw) {
-        showToast('붙여넣은 백업 코드가 없습니다.');
-        return;
-      }
-      try {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed) && parsed.length > 0 && parsed[0].items) {
-          checklistData = parsed;
-          saveData(false);
+    function bindEvents() {
+      // 체크박스
+      document.querySelectorAll(".item-row .chk").forEach(chk => {
+        chk.addEventListener("change", (e) => {
+          const row = e.target.closest(".item-row");
+          const found = findItem(row.dataset.id);
+          if (!found) return;
+          found.item.done = e.target.checked;
+          saveState();
           render();
-          closeBackupModal();
-          showToast('체크리스트 데이터를 성공적으로 불러왔습니다!');
-        } else {
-          showToast('올바른 형식의 백업 코드가 아닙니다.');
-        }
-      } catch (e) {
-        showToast('코드 형식이 올바르지 않습니다.');
-      }
+        });
+      });
+
+      // 제목 수정
+      document.querySelectorAll(".item-title-input").forEach(inp => {
+        inp.addEventListener("change", (e) => {
+          const row = e.target.closest(".item-row");
+          const found = findItem(row.dataset.id);
+          if (!found) return;
+          const nextTitle = e.target.value.trim();
+          if (nextTitle) {
+            found.item.title = nextTitle;
+          } else {
+            e.target.value = found.item.title;
+          }
+          saveState();
+          updateSummary();
+        });
+      });
+
+      // 일정 입력
+      document.querySelectorAll(".field-schedule").forEach(inp => {
+        inp.addEventListener("change", (e) => {
+          const row = e.target.closest(".item-row");
+          const found = findItem(row.dataset.id);
+          if (!found) return;
+          found.item.schedule = e.target.value;
+          saveState();
+        });
+      });
+
+      // 금액 입력 (포커스 아웃 시 콤마 포맷 및 합계 갱신)
+      document.querySelectorAll(".field-amount").forEach(inp => {
+        inp.addEventListener("input", (e) => {
+          const num = parseNumber(e.target.value);
+          e.target.value = num ? num.toLocaleString("ko-KR") : "";
+        });
+        inp.addEventListener("change", (e) => {
+          const row = e.target.closest(".item-row");
+          const found = findItem(row.dataset.id);
+          if (!found) return;
+          found.item.amount = parseNumber(e.target.value);
+          e.target.value = found.item.amount ? found.item.amount.toLocaleString("ko-KR") : "";
+          saveState();
+          render();
+        });
+      });
+
+      // + 코멘트 토글
+      document.querySelectorAll(".comment-toggle").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          const row = e.target.closest(".item-row");
+          const id = row.dataset.id;
+          state.openComments[id] = !state.openComments[id];
+          saveState();
+          render();
+          if (state.openComments[id]) {
+            const ta = document.querySelector(`.item-row[data-id="${id}"] .comment-textarea`);
+            if (ta) ta.focus();
+          }
+        });
+      });
+
+      // 코멘트 내용 저장
+      document.querySelectorAll(".comment-textarea").forEach(ta => {
+        ta.addEventListener("input", (e) => {
+          const row = e.target.closest(".item-row");
+          const found = findItem(row.dataset.id);
+          if (!found) return;
+          found.item.comment = e.target.value;
+          saveState();
+          updateSummary();
+        });
+      });
+
+      // 항목 삭제
+      document.querySelectorAll(".del-btn").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          const row = e.target.closest(".item-row");
+          const found = findItem(row.dataset.id);
+          if (!found) return;
+          lastDeleted = {
+            stageId: found.stage.id,
+            index: found.index,
+            item: { ...found.item }
+          };
+          found.stage.items.splice(found.index, 1);
+          saveState();
+          render();
+          showToast(`"${lastDeleted.item.title}" 삭제됨`, true);
+        });
+      });
+
+      // 항목 추가
+      document.querySelectorAll(".add-item-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const stageId = btn.dataset.stageId;
+          const stage = state.stages.find(s => s.id === stageId);
+          if (!stage) return;
+          const newId = uid();
+          stage.items.push({
+            id: newId,
+            title: "새 준비 항목",
+            star: "",
+            done: false,
+            schedule: "",
+            amount: 0,
+            comment: ""
+          });
+          state.openComments[newId] = true;
+          saveState();
+          render();
+          const targetInput = document.querySelector(`.item-row[data-id="${newId}"] .item-title-input`);
+          if (targetInput) {
+            targetInput.focus();
+            targetInput.select();
+          }
+        });
+      });
     }
 
-    // 초기화 확인 (confirm() 대신 모달 내 2단계 버튼 처리)
-    let resetConfirmStep = false;
-    function confirmReset() {
-      const btn = event.target;
-      if (!resetConfirmStep) {
-        resetConfirmStep = true;
-        btn.textContent = '정말 초기화할까요? (한 번 더 클릭)';
-        setTimeout(() => {
-          resetConfirmStep = false;
-          if (btn) btn.textContent = '전체 초기화';
-        }, 3000);
-        return;
-      }
-      checklistData = JSON.parse(JSON.stringify(DEFAULT_DATA));
-      saveData(false);
-      render();
-      closeBackupModal();
-      resetConfirmStep = false;
-      showToast('초기 상태로 되돌렸습니다.');
-    }
-
-    // 앱 시작
-    window.addEventListener('DOMContentLoaded', () => {
-      loadData();
-      render();
+    // 필터 버튼
+    document.querySelectorAll(".filter-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.filter = btn.dataset.filter;
+        saveState();
+        render();
+      });
     });
+
+    // 실행 취소
+    document.getElementById("undoBtn").addEventListener("click", () => {
+      if (!lastDeleted) return;
+      const stage = state.stages.find(s => s.id === lastDeleted.stageId);
+      if (stage) {
+        const pos = Math.min(lastDeleted.index, stage.items.length);
+        stage.items.splice(pos, 0, lastDeleted.item);
+        saveState();
+        render();
+      }
+      lastDeleted = null;
+      document.getElementById("toast").classList.remove("show");
+    });
+
+    // 초기화 (2단계 확인으로 데이터 삭제 실수 방지)
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      const first = confirm("입력한 체크, 일정, 금액, 코멘트 데이터가 모두 기본값으로 초기화됩니다. 계속할까요?");
+      if (!first) return;
+      const second = confirm("정말 초기화하시겠습니까? (진행 전 백업/복원 버튼으로 백업을 권장합니다)");
+      if (!second) return;
+      state = createInitialState();
+      saveState();
+      render();
+      showToast("기본 목록으로 초기화되었습니다.");
+    });
+
+    // 백업/복원 모달
+    const backupModal = document.getElementById("backupModal");
+    const backupTextarea = document.getElementById("backupTextarea");
+
+    document.getElementById("backupBtn").addEventListener("click", () => {
+      backupTextarea.value = JSON.stringify(state, null, 2);
+      backupModal.classList.add("open");
+    });
+
+    document.getElementById("closeBackupBtn").addEventListener("click", () => {
+      backupModal.classList.remove("open");
+    });
+
+    document.getElementById("copyBackupBtn").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(backupTextarea.value);
+        showToast("백업 데이터가 복사되었습니다.");
+      } catch (e) {
+        backupTextarea.select();
+        document.execCommand("copy");
+        showToast("백업 데이터가 복사되었습니다.");
+      }
+    });
+
+    document.getElementById("restoreBackupBtn").addEventListener("click", () => {
+      try {
+        const parsed = JSON.parse(backupTextarea.value);
+        if (!parsed || !Array.isArray(parsed.stages)) {
+          alert("올바른 백업 JSON 형식이 아닙니다.");
+          return;
+        }
+        state = {
+          activeStage: parsed.activeStage || "all",
+          filter: parsed.filter || "all",
+          openComments: parsed.openComments || {},
+          stages: parsed.stages
+        };
+        saveState();
+        render();
+        backupModal.classList.remove("open");
+        showToast("백업 데이터가 복원되었습니다.");
+      } catch (e) {
+        alert("JSON 구문을 확인해 주세요.");
+      }
+    });
+
+    // 비밀번호 잠금 처리
+    function unlockApp() {
+      sessionStorage.setItem(SESSION_KEY, "1");
+      document.getElementById("lockScreen").style.display = "none";
+      document.getElementById("appRoot").style.display = "block";
+      render();
+    }
+
+    function lockApp() {
+      sessionStorage.removeItem(SESSION_KEY);
+      document.getElementById("pinInput").value = "";
+      document.getElementById("pinError").textContent = "";
+      document.getElementById("appRoot").style.display = "none";
+      document.getElementById("lockScreen").style.display = "flex";
+    }
+
+    document.getElementById("pinForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const val = document.getElementById("pinInput").value.trim();
+      if (val === PASSCODE) {
+        unlockApp();
+      } else {
+        document.getElementById("pinError").textContent = "비밀번호가 일치하지 않습니다. (4자리 숫자 확인)";
+      }
+    });
+
+    document.getElementById("lockBtn").addEventListener("click", lockApp);
+
+    if (sessionStorage.getItem(SESSION_KEY) === "1") {
+      unlockApp();
+    } else {
+      document.getElementById("pinInput").focus();
+    }
   </script>
 </body>
 </html>
