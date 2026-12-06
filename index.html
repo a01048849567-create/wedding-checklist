@@ -1126,14 +1126,6 @@
           <div class="stat-label">전체 진행률</div>
           <div class="stat-value" id="progressText">0 / 0 (0%)</div>
         </div>
-        <div class="stat-box">
-          <div class="stat-label">입력된 총 예산/금액</div>
-          <div class="stat-value" id="totalAmountText">0원</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-label">코멘트 기록 항목</div>
-          <div class="stat-value" id="commentCountText">0개</div>
-        </div>
       </div>
       <div class="progress-wrap">
         <div class="progress-bar" id="progressBar"></div>
@@ -1637,8 +1629,6 @@
 
       const pct = totalItems ? Math.round((doneItems / totalItems) * 100) : 0;
       document.getElementById("progressText").textContent = `${doneItems} / ${totalItems} (${pct}%)`;
-      document.getElementById("totalAmountText").textContent = formatWon(totalAmount);
-      document.getElementById("commentCountText").textContent = `${commentCount}개`;
       document.getElementById("progressBar").style.width = `${pct}%`;
 
       if (document.getElementById("sumAllAmount")) {
