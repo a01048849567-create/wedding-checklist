@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>결혼 준비 체크리스트 (v11)</title>
+  <title>결혼 준비 체크리스트 (v13)</title>
   <style>
     :root {
       --bg: #faf7f4;
@@ -217,7 +217,7 @@
 
     .stats-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: 1fr;
       gap: 10px;
     }
 
@@ -1042,6 +1042,80 @@
       cursor: default;
     }
 
+
+    /* 한눈에 보는 Summary 아래 업체 리스트 & 전화번호 */
+    .vendor-summary-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+
+    .vendor-summary-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .vendor-toggle-btn {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border: none;
+      background: transparent;
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 800;
+      padding: 2px 0;
+      cursor: pointer;
+      text-align: left;
+      touch-action: manipulation;
+    }
+
+    .vendor-toggle-status {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent-dark);
+    }
+
+    .vendor-summary-card.open .vendor-summary-head {
+      margin-bottom: 10px;
+    }
+
+    .vendor-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .vendor-row {
+      display: grid;
+      grid-template-columns: minmax(110px, 1fr) minmax(135px, 1.2fr) auto auto;
+      gap: 6px;
+      align-items: center;
+      background: #fcfaf8;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+
+    .vendor-call-btn {
+      text-decoration: none;
+    }
+
+    @media (max-width: 720px) {
+      .vendor-row {
+        grid-template-columns: 1fr 1fr auto auto;
+      }
+    }
+
     @media (max-width: 720px) {
       .top-summary-grid { grid-template-columns: repeat(2, 1fr); }
       .item-main {
@@ -1108,13 +1182,14 @@
     <header class="topbar">
       <div class="topbar-head">
         <div class="title-group">
-          <h1>💍 한수효빈 체크리스트</h1>
+          <h1>💍 결혼 준비 체크리스트</h1>
           <div class="sub">
+            <span>2폰 공유</span>
             <span class="sync-badge local-only" id="syncBadge">● 로컬 저장 (동기화 설정 전)</span>
           </div>
         </div>
         <div class="top-actions">
-          <button type="button" class="btn btn-sm" id="syncConfigBtn">동기화</button>
+          <button type="button" class="btn btn-sm" id="syncConfigBtn">실시간 동기화 설정</button>
           <button type="button" class="btn btn-sm" id="backupBtn">백업/복원</button>
           <button type="button" class="btn btn-sm" id="lockBtn">잠금</button>
           <button type="button" class="btn btn-sm btn-danger-soft" id="resetBtn">초기화</button>
@@ -1161,6 +1236,19 @@
         </div>
       </div>
     </section>
+
+    <!-- 한눈에 보는 Summary 아래 업체 리스트 & 전화번호 (기본 접힘) -->
+    <section class="vendor-summary-card" id="vendorSummaryCard">
+      <div class="vendor-summary-head">
+        <button type="button" class="vendor-toggle-btn" id="toggleVendorBtn" aria-expanded="false">
+          <span>📞 업체 리스트 &amp; 전화번호</span>
+          <span class="vendor-toggle-status" id="vendorToggleStatus">열기 ▾</span>
+        </button>
+        <button type="button" class="btn btn-sm" id="addVendorBtn" style="display:none;">+ 업체 추가</button>
+      </div>
+      <div class="vendor-list" id="vendorList" style="display:none;"></div>
+    </section>
+
 
 
         <!-- 접속일 기준 월별 캘린더 & 일정 요약 -->
@@ -1436,6 +1524,7 @@
           activeStage: parsed.activeStage || "all",
           filter: parsed.filter || "all",
           openComments: parsed.openComments || {},
+          vendors: Array.isArray(parsed.vendors) ? parsed.vendors : [{ id: "v_1", name: "", phone: "" }],
           stages: normalizedStages
         };
       } catch (e) {
@@ -1496,6 +1585,7 @@
         activeStage: remoteObj.activeStage || state.activeStage || "all",
         filter: remoteObj.filter || state.filter || "all",
         openComments: remoteObj.openComments || {},
+        vendors: Array.isArray(remoteObj.vendors) ? remoteObj.vendors : (state.vendors || [{ id: "v_1", name: "", phone: "" }]),
         stages: remoteObj.stages
       };
       try {
@@ -1596,6 +1686,119 @@
       }, 4500);
     }
 
+    function ensureVendors() {
+      if (!Array.isArray(state.vendors)) {
+        state.vendors = [
+          { id: "v_1", name: "", phone: "" }
+        ];
+      }
+    }
+
+    function renderVendorList() {
+      ensureVendors();
+      const listEl = document.getElementById("vendorList");
+      applyVendorOpenState();
+      if (!listEl) return;
+
+      listEl.innerHTML = state.vendors.map((v, idx) => {
+        const cleanTel = String(v.phone || "").replace(/[^0-9+]/g, "");
+        return `
+          <div class="vendor-row" data-vendor-id="${escapeAttr(v.id)}">
+            <input
+              type="text"
+              class="field-input vendor-name-input"
+              value="${escapeAttr(v.name || "")}"
+              placeholder="업체명 (예: 홍스웨딩)"
+            />
+            <input
+              type="tel"
+              class="field-input vendor-phone-input"
+              value="${escapeAttr(v.phone || "")}"
+              placeholder="전화번호 (예: 041-000-0000)"
+            />
+            ${cleanTel
+              ? `<a class="btn btn-sm vendor-call-btn" href="tel:${escapeAttr(cleanTel)}">전화</a>`
+              : `<button type="button" class="btn btn-sm" disabled>전화</button>`
+            }
+            <button type="button" class="icon-btn del-btn vendor-del-btn" data-index="${idx}" title="업체 삭제">🗑</button>
+          </div>
+        `;
+      }).join("");
+
+      listEl.querySelectorAll(".vendor-name-input").forEach(inp => {
+        inp.addEventListener("input", (e) => {
+          const row = e.target.closest(".vendor-row");
+          const target = state.vendors.find(x => x.id === row.dataset.vendorId);
+          if (!target) return;
+          target.name = e.target.value;
+          saveState();
+        });
+      });
+
+      listEl.querySelectorAll(".vendor-phone-input").forEach(inp => {
+        inp.addEventListener("change", (e) => {
+          const row = e.target.closest(".vendor-row");
+          const target = state.vendors.find(x => x.id === row.dataset.vendorId);
+          if (!target) return;
+          target.phone = e.target.value;
+          saveState();
+          renderVendorList();
+        });
+      });
+
+      listEl.querySelectorAll(".vendor-del-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const idx = Number(btn.dataset.index);
+          state.vendors.splice(idx, 1);
+          if (state.vendors.length === 0) {
+            state.vendors.push({ id: uid(), name: "", phone: "" });
+          }
+          saveState();
+          renderVendorList();
+        });
+      });
+    }
+
+    let isVendorOpen = false;
+
+    function applyVendorOpenState() {
+      const cardEl = document.getElementById("vendorSummaryCard");
+      const listEl = document.getElementById("vendorList");
+      const addBtnEl = document.getElementById("addVendorBtn");
+      const toggleBtnEl = document.getElementById("toggleVendorBtn");
+      const statusEl = document.getElementById("vendorToggleStatus");
+      if (!cardEl || !listEl || !addBtnEl || !toggleBtnEl || !statusEl) return;
+
+      cardEl.classList.toggle("open", isVendorOpen);
+      listEl.style.display = isVendorOpen ? "flex" : "none";
+      addBtnEl.style.display = isVendorOpen ? "inline-flex" : "none";
+      toggleBtnEl.setAttribute("aria-expanded", isVendorOpen ? "true" : "false");
+      statusEl.textContent = isVendorOpen ? "닫기 ▴" : "열기 ▾";
+    }
+
+    (function bindVendorControlsOnce() {
+      const toggleBtnEl = document.getElementById("toggleVendorBtn");
+      if (toggleBtnEl) {
+        toggleBtnEl.addEventListener("click", () => {
+          isVendorOpen = !isVendorOpen;
+          applyVendorOpenState();
+          if (isVendorOpen) renderVendorList();
+        });
+      }
+
+      const addVendorBtnEl = document.getElementById("addVendorBtn");
+      if (addVendorBtnEl) {
+        addVendorBtnEl.addEventListener("click", () => {
+          ensureVendors();
+          state.vendors.push({ id: uid(), name: "", phone: "" });
+          isVendorOpen = true;
+          saveState();
+          renderVendorList();
+          applyVendorOpenState();
+        });
+      }
+    })();
+
     function updateSummary() {
       let totalItems = 0;
       let doneItems = 0;
@@ -1690,6 +1893,7 @@
 
     function render() {
       updateSummary();
+      renderVendorList();
       renderPills();
 
       document.querySelectorAll(".filter-btn").forEach(b => {
@@ -2495,13 +2699,39 @@
       return { byDate, monthItems };
     }
 
+    let calRenderScheduled = false;
+
+    function scheduleCalendarRender() {
+      if (calRenderScheduled) return;
+      calRenderScheduled = true;
+      const run = () => {
+        calRenderScheduled = false;
+        renderCalendarAndSummaryNow();
+      };
+      if (typeof requestAnimationFrame === "function") {
+        requestAnimationFrame(run);
+      } else {
+        setTimeout(run, 0);
+      }
+    }
+
     function renderCalendarAndSummary() {
+      scheduleCalendarRender();
+    }
+
+    function renderCalendarAndSummaryNow() {
+      const calCard = document.getElementById("calendarCard");
       const titleEl = document.getElementById("calMonthTitle");
       const gridEl = document.getElementById("calGrid");
       const summaryTitleEl = document.getElementById("calSummaryTitle");
       const summaryListEl = document.getElementById("calSummaryList");
       const showMonthAllBtn = document.getElementById("showMonthAllBtn");
-      if (!titleEl || !gridEl) return;
+      if (!calCard || !titleEl || !gridEl) return;
+      if (typeof calYear !== "number" || Number.isNaN(calYear) || typeof calMonth !== "number" || Number.isNaN(calMonth)) {
+        const fallbackNow = new Date();
+        calYear = fallbackNow.getFullYear();
+        calMonth = fallbackNow.getMonth();
+      }
 
       titleEl.textContent = `${calYear}년 ${calMonth + 1}월`;
 
@@ -2645,6 +2875,18 @@
       renderCalendarAndSummary();
     });
 
+
+    window.addEventListener("pageshow", () => {
+      if (document.getElementById("appRoot") && document.getElementById("appRoot").style.display !== "none") {
+        renderCalendarAndSummaryNow();
+      }
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && document.getElementById("appRoot") && document.getElementById("appRoot").style.display !== "none") {
+        renderCalendarAndSummaryNow();
+      }
+    });
   </script>
 </body>
 </html>
